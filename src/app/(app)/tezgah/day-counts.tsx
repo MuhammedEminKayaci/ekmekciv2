@@ -115,7 +115,7 @@ export function DayCounts({ day, locked, summary }: { day: string; locked: boole
           onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
           className={cx(
             inputClass,
-            "min-h-14 pr-12 text-right font-display text-title font-semibold",
+            "min-h-14 pr-14 text-right font-display text-title font-semibold",
             locked && "bg-transparent shadow-none",
             props.invalid && "ring-2 ring-debt",
           )}

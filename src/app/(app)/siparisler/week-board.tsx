@@ -72,11 +72,12 @@ function sum(rows: BoardRow[], f: (r: BoardRow) => number) {
   return rows.reduce((acc, r) => acc + f(r), 0);
 }
 
+// Masaüstü tablo. 1280 px'te kenar menüsüyle sığsın diye "Bugünkü sonuç" ve ürün başına tutar 1536 px'ten itibaren görünür.
 const GRID =
-  "xl:grid xl:grid-cols-[minmax(8rem,1fr)_minmax(19rem,2.6fr)_minmax(7rem,0.9fr)_minmax(5.5rem,0.7fr)_minmax(7rem,0.9fr)_minmax(7.5rem,0.9fr)_5.25rem] xl:items-start xl:gap-3 2xl:gap-4";
+  "xl:grid xl:grid-cols-[minmax(7rem,1fr)_minmax(15rem,2.2fr)_minmax(6.5rem,0.9fr)_minmax(5.5rem,0.7fr)_minmax(7rem,0.9fr)_5.25rem] xl:items-start xl:gap-3 2xl:grid-cols-[minmax(8rem,1fr)_minmax(19rem,2.6fr)_minmax(7rem,0.9fr)_minmax(5.5rem,0.7fr)_minmax(7rem,0.9fr)_minmax(7.5rem,0.9fr)_5.25rem] 2xl:gap-4";
 
 /** Ürün satırının iç ızgarası (başlık ve satır aynı). */
-const LINE_GRID = "xl:grid-cols-[minmax(6.5rem,1.4fr)_repeat(2,minmax(5rem,1fr))_minmax(4.5rem,0.8fr)]";
+const LINE_GRID = "xl:grid-cols-[minmax(5rem,1.4fr)_repeat(2,minmax(4.5rem,1fr))] 2xl:grid-cols-[minmax(6.5rem,1.4fr)_repeat(2,minmax(5rem,1fr))_minmax(4.5rem,0.8fr)]";
 
 export function WeekBoard({
   weekStart,
@@ -91,6 +92,7 @@ export function WeekBoard({
   drivers,
   expenses,
   driverDays,
+  expenseTypes,
 }: {
   weekStart: string;
   days: string[];
@@ -104,6 +106,7 @@ export function WeekBoard({
   drivers: BoardDriver[];
   expenses: DayExpense[];
   driverDays: DriverDayRow[];
+  expenseTypes: string[];
 }) {
   const [day, setDay] = useState(initialDay);
   const owner = drivers.find((d) => d.is_owner);
@@ -296,7 +299,12 @@ export function WeekBoard({
                 <>
                   <Button onClick={copyLastWeek} disabled={copying}>
                     <CopyPlus size={18} />
-                    {copying ? "Getiriliyor…" : "Geçen haftayı getir"}
+                    {copying ? "Getiriliyor…" : (
+                <>
+                  <span className="sm:hidden">Geçen hafta</span>
+                  <span className="hidden sm:inline">Geçen haftayı getir</span>
+                </>
+              )}
                   </Button>
                   <Button variant="primary" onClick={() => setAdding(true)}>
                     <Plus size={19} /> Müşteri ekle
@@ -396,11 +404,11 @@ export function WeekBoard({
                 <span>Ürün</span>
                 <span>Verilen</span>
                 <span>İade</span>
-                <span className="text-right">Tutar</span>
+                <span className="hidden text-right 2xl:block">Tutar</span>
               </span>
               <span>Alınan para</span>
               <span className="text-right">Toplam tutar</span>
-              <span className="text-right">Bugünkü sonuç</span>
+              <span className="hidden text-right 2xl:block">Bugünkü sonuç</span>
               <span className="text-right">Toplam hesap</span>
               <span />
             </div>
@@ -430,6 +438,7 @@ export function WeekBoard({
             expenses={dayExpenses.filter((e) => e.driver_id === activeDriver.id)}
             handedOver={driverDays.find((d) => d.entry_date === day && d.driver_id === activeDriver.id)?.handed_over ?? null}
             locked={locked}
+            expenseTypes={expenseTypes}
           />
         )}
       </section>
@@ -704,7 +713,7 @@ function OrderRow({
           </div>
 
           <p className="tnum hidden min-h-11 items-center justify-end text-input font-semibold xl:flex">{money(rowNet)}</p>
-          <div className="hidden min-h-11 flex-col items-end justify-center xl:flex">
+          <div className="hidden min-h-11 flex-col items-end justify-center 2xl:flex">
             <Balance value={rowDelta} />
             <BalanceBadge value={rowDelta} kind="delta" />
           </div>
@@ -946,7 +955,7 @@ function LineRow({
         failed={failed}
         ariaLabel={`${customerName} ${line.product_name} iade`}
       />
-      <p className="tnum hidden text-right text-small font-semibold text-ink-2 xl:block">{money(amount)}</p>
+      <p className="tnum hidden text-right text-small font-semibold text-ink-2 2xl:block">{money(amount)}</p>
     </div>
   );
 }

@@ -117,7 +117,8 @@ export function ExpensesView({
             <p className="rounded-xl bg-bg-deep/60 px-3.5 py-3 text-small text-ink-2">Bu dönemde gider yok.</p>
           ) : (
             <>
-              <div className="grid grid-cols-[minmax(0,1fr)_5.5rem_5.5rem_5rem] gap-x-2 border-b border-line pb-2 text-caption font-semibold text-ink-3 sm:grid-cols-[minmax(0,1fr)_6.5rem_6.5rem_6rem] sm:gap-x-3">
+              {/* Telefonda her tür iki satır (ad + tutar; önceki + fark), geniş ekranda dört sütunlu tablo. */}
+              <div className="hidden grid-cols-[minmax(0,1fr)_6.5rem_6.5rem_6.5rem] gap-x-3 border-b border-line pb-2 text-caption font-semibold text-ink-3 sm:grid">
                 <span>Tür</span>
                 <span className="text-right">Bu dönem</span>
                 <span className="text-right">Önceki</span>
@@ -133,20 +134,28 @@ export function ExpensesView({
                         aria-pressed={active}
                         onClick={() => setFilter(active ? null : c.name)}
                         className={cx(
-                          "grid min-h-12 w-full grid-cols-[minmax(0,1fr)_5.5rem_5.5rem_5rem] items-center gap-x-2 border-b border-line py-2 text-left text-small transition-colors sm:grid-cols-[minmax(0,1fr)_6.5rem_6.5rem_6rem] sm:gap-x-3 sm:text-body",
+                          "flex min-h-12 w-full flex-col gap-1 border-b border-line py-2.5 text-left text-body transition-colors sm:grid sm:grid-cols-[minmax(0,1fr)_6.5rem_6.5rem_6.5rem] sm:items-center sm:gap-x-3 sm:py-2",
                           active ? "bg-brand-soft" : "hover:bg-brand-soft/40",
                         )}
                       >
                         <span className="min-w-0">
-                          <span className="block truncate font-semibold">{c.name}</span>
+                          <span className="flex items-baseline justify-between gap-3">
+                            <span className="truncate font-semibold">{c.name}</span>
+                            <span className="shrink-0 font-semibold sm:hidden">{money(c.amount)}</span>
+                          </span>
                           <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-bg-deep" aria-hidden>
                             <span className="block h-full rounded-full bg-debt/70" style={{ width: `${maxCat ? (c.amount / maxCat) * 100 : 0}%` }} />
                           </span>
                         </span>
-                        <span className="text-right font-semibold">{money(c.amount)}</span>
-                        <span className="text-right text-ink-2">{c.prevAmount ? money(c.prevAmount) : "—"}</span>
-                        <span className="text-right font-semibold">
-                          <Diff now={c.amount} prev={c.prevAmount} />
+                        <span className="hidden text-right font-semibold sm:block">{money(c.amount)}</span>
+                        <span className="flex justify-between gap-3 text-label text-ink-3 sm:contents">
+                          <span className="whitespace-nowrap sm:text-right sm:text-body sm:text-ink-2">
+                            <span className="sm:hidden">Önceki </span>
+                            {c.prevAmount ? money(c.prevAmount) : "—"}
+                          </span>
+                          <span className="font-semibold whitespace-nowrap sm:text-right sm:text-body">
+                            <Diff now={c.amount} prev={c.prevAmount} />
+                          </span>
                         </span>
                       </button>
                     </li>
@@ -387,7 +396,7 @@ function EntryForm({
             <button
               type="button"
               onClick={() => setManaging((v) => !v)}
-              className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-caption font-semibold text-ink-3 hover:bg-bg-deep hover:text-ink"
+              className="inline-flex min-h-10 items-center gap-1 rounded-lg px-2 text-caption font-semibold text-ink-3 hover:bg-bg-deep hover:text-ink"
             >
               <Settings2 size={13} /> {managing ? "Bitti" : "Türleri düzenle"}
             </button>
@@ -463,7 +472,7 @@ function EntryForm({
 
       <div className="rounded-2xl border border-dashed border-edge-strong p-3">
         <label className="flex min-h-10 cursor-pointer items-center gap-3">
-          <input type="checkbox" checked={onAccount} onChange={(e) => setOnAccount(e.target.checked)} className="size-5 shrink-0 accent-[var(--brand)]" />
+          <input type="checkbox" checked={onAccount} onChange={(e) => setOnAccount(e.target.checked)} className="size-5 shrink-0 accent-brand" />
           <span>
             <span className="block font-semibold">Veresiye aldım, cariye yaz</span>
             <span className="block text-label text-ink-3">Seçerseniz tutar o carinin borcuna eklenir (Borçlar).</span>

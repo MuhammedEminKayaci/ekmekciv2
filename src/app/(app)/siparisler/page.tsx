@@ -20,10 +20,11 @@ async function Board({ searchParams }: { searchParams: Search }) {
   const days = weekDays(start);
   const day = isISODate(sp.gun) && days.includes(sp.gun) ? sp.gun : days.includes(today) ? today : start;
 
-  const [{ sets }, customers, drivers] = await Promise.all([
+  const [{ sets }, customers, drivers, expenseTypes] = await Promise.all([
     proc("dbo.sp_Week_Board", { Date: dbDay(start) }),
     query<Row>(`SELECT CustomerId, Name, CustomerTypeId, Products, IsActive, BuysProducts, Balance FROM dbo.vw_CustomerOverview ORDER BY Name`),
     query<Row>(`SELECT DriverId, Name, IsOwner, IsActive FROM dbo.Drivers ORDER BY SortOrder, DriverId`),
+    query<Row>(`SELECT Name FROM dbo.ExpenseCategories WHERE IsActive = 1 ORDER BY SortOrder, Name`),
   ]);
   const [rows, lines, expenses, driverDays] = sets as Row[][];
 
@@ -104,6 +105,7 @@ async function Board({ searchParams }: { searchParams: Search }) {
           driver_id: d.DriverId as number,
           handed_over: d.HandedOver == null ? null : num(d.HandedOver),
         }))}
+        expenseTypes={expenseTypes.map((t) => t.Name as string)}
       />
     </>
   );

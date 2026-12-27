@@ -119,6 +119,10 @@
   --text-headline: 2.5rem;
   --text-hero: 2.875rem;
   --text-mega: 3.5rem;
+
+  /* Büyük başlık ve rakamlar: sıkı harf aralığı ve satır yüksekliği. */
+  --tracking-display: -0.025em;
+  --leading-display: 1.05;
 }
 
 @theme inline {

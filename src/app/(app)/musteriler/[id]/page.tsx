@@ -95,8 +95,8 @@ async function Detail({ params, searchParams }: { params: Params; searchParams: 
     .reverse();
   const hasAccount = rows.some((r) => Number(r.account_delta) !== 0);
   const STMT_GRID = hasAccount
-    ? "lg:grid-cols-[minmax(10rem,1.6fr)_repeat(7,minmax(5.5rem,1fr))]"
-    : "lg:grid-cols-[minmax(10rem,1.6fr)_repeat(6,minmax(5.5rem,1fr))]";
+    ? "xl:grid-cols-[minmax(10rem,1.6fr)_repeat(7,minmax(5.5rem,1fr))]"
+    : "xl:grid-cols-[minmax(10rem,1.6fr)_repeat(6,minmax(5.5rem,1fr))]";
   const owned = ((customer.products ?? []) as unknown as OwnedProduct[]).map((p) => ({
     ...p,
     history: (prices ?? []).filter((h) => h.product_id === p.product_id).slice(0, 4),
@@ -117,7 +117,7 @@ async function Detail({ params, searchParams }: { params: Params; searchParams: 
               <span className="rounded-full bg-bg-deep px-2 py-0.5 text-caption font-semibold text-ink-2">Pasif</span>
             )}
           </div>
-          <h1 className="font-display text-display leading-[1.05] font-semibold tracking-[-0.02em] break-words sm:text-headline">
+          <h1 className="font-display text-display leading-display font-semibold tracking-display break-words sm:text-headline">
             {customer.name}
           </h1>
         </div>
@@ -140,7 +140,7 @@ async function Detail({ params, searchParams }: { params: Params; searchParams: 
             Güncel hesap
           </TileTitle>
           <p>
-            <Balance value={Number(customer.balance ?? 0)} className="font-display text-headline leading-none tracking-[-0.02em] sm:text-hero" />
+            <Balance value={Number(customer.balance ?? 0)} className="font-display text-headline leading-none tracking-display sm:text-hero" />
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <BalanceBadge value={Number(customer.balance ?? 0)} />
@@ -210,7 +210,7 @@ async function Detail({ params, searchParams }: { params: Params; searchParams: 
             <Empty title="Bu aralıkta hareket yok">Siparişler sayfasından bu müşteriye kayıt girildiğinde burada görünür.</Empty>
           ) : (
             <>
-              <div className={`hidden border-y border-line px-6 py-2.5 text-label font-semibold text-ink-3 lg:grid ${STMT_GRID} lg:gap-4`}>
+              <div className={`hidden border-y border-line px-6 py-2.5 text-label font-semibold text-ink-3 xl:grid ${STMT_GRID} xl:gap-4`}>
                 <span>Dönem</span>
                 <span className="text-right">Verilen</span>
                 <span className="text-right">İade</span>
@@ -220,26 +220,26 @@ async function Detail({ params, searchParams }: { params: Params; searchParams: 
                 <span className="text-right">Fark</span>
                 <span className="text-right">Hesap</span>
               </div>
-              <ul className="flex flex-col gap-2.5 px-3 pb-3 sm:px-4 lg:gap-0 lg:px-0 lg:pb-2">
+              <ul className="flex flex-col gap-2.5 px-3 pb-3 sm:px-4 xl:gap-0 xl:px-0 xl:pb-2">
                 {rows.map((r) => (
                   <li
                     key={r.period_start}
-                    className={`neu-sm rounded-2xl p-4 lg:grid ${STMT_GRID} lg:items-center lg:gap-4 lg:rounded-none lg:border-b lg:border-line lg:bg-transparent lg:px-6 lg:py-3 lg:shadow-none lg:transition-colors lg:hover:bg-brand-soft/40`}
+                    className={`neu-sm rounded-2xl p-4 xl:grid ${STMT_GRID} xl:items-center xl:gap-4 xl:rounded-none xl:border-b xl:border-line xl:bg-transparent xl:px-6 xl:py-3 xl:shadow-none xl:transition-colors xl:hover:bg-brand-soft/40`}
                   >
-                    <div className="mb-3 flex items-baseline justify-between gap-3 lg:mb-0 lg:block">
+                    <div className="mb-3 flex items-baseline justify-between gap-3 xl:mb-0 xl:block">
                       <p className="font-semibold">{periodLabel(group, r.period_start)}</p>
-                      <p className="lg:hidden">
+                      <p className="xl:hidden">
                         <Balance value={r.running_balance} />
                       </p>
                     </div>
-                    <dl className="tnum grid grid-cols-3 gap-x-3 gap-y-2 text-small lg:contents">
+                    <dl className="tnum grid grid-cols-3 gap-x-3 gap-y-2 text-small xl:contents">
                       <Cell label="Verilen" value={qty(r.delivered_qty)} />
                       <Cell label="İade" value={qty(r.returned_qty)} />
                       <Cell label="Tutar" value={money(r.net_amount)} />
                       <Cell label="Alınan" value={money(r.collection)} />
                       {hasAccount && <Cell label="Cari" value={Number(r.account_delta) ? <Balance value={Number(r.account_delta)} className="font-medium" /> : "—"} />}
                       <Cell label="Fark" value={<Balance value={r.period_delta} className="font-medium" />} />
-                      <div className="hidden text-right lg:block">
+                      <div className="hidden text-right xl:block">
                         <Balance value={r.running_balance} />
                       </div>
                     </dl>
@@ -256,8 +256,8 @@ async function Detail({ params, searchParams }: { params: Params; searchParams: 
 
 function Cell({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="lg:text-right">
-      <dt className="text-caption font-semibold text-ink-3 lg:sr-only">{label}</dt>
+    <div className="xl:text-right">
+      <dt className="text-caption font-semibold text-ink-3 xl:sr-only">{label}</dt>
       <dd>{value}</dd>
     </div>
   );

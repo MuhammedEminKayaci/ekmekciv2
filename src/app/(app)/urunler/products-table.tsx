@@ -26,18 +26,19 @@ export type ProductRow = {
 };
 
 // Tablo: kolonlar arası dikey çizgi; Bugün / Bu hafta / Ay kolonları kendi renginde.
+// Tablo düzeni 1280 px ve üstünde (kenar menüsüyle 1024 px dar kalır); altında ürünler kart olarak görünür.
 const GRID =
-  "md:grid md:grid-cols-[minmax(11rem,1.6fr)_7.5rem_repeat(3,minmax(8rem,1fr))_minmax(6rem,0.75fr)_3rem] md:items-stretch";
-const CELL = "md:flex md:items-center md:border-l md:border-line md:px-3";
+  "xl:grid xl:grid-cols-[minmax(11rem,1.6fr)_7.5rem_repeat(3,minmax(8rem,1fr))_minmax(6rem,0.75fr)_3rem] xl:items-stretch";
+const CELL = "xl:flex xl:items-center xl:border-l xl:border-line xl:px-3";
 const TONE = {
-  day: "md:bg-brand-soft/45",
-  week: "md:bg-sky-soft/60",
-  month: "md:bg-violet-500/[0.07]",
+  day: "xl:bg-brand-soft/45",
+  week: "xl:bg-sky-soft/60",
+  month: "xl:bg-violet-500/[0.07]",
 } as const;
 const HEAD_TONE = {
-  day: "md:bg-brand-soft text-brand-deep dark:text-brand",
-  week: "md:bg-sky-soft text-sky",
-  month: "md:bg-violet-500/12 text-violet-700 dark:text-violet-300",
+  day: "xl:bg-brand-soft text-brand-deep dark:text-brand",
+  week: "xl:bg-sky-soft text-sky",
+  month: "xl:bg-violet-500/12 text-violet-700 dark:text-violet-300",
 } as const;
 
 const add = (a: Sum, b: Sum): Sum => ({ qty: a.qty + b.qty, amount: a.amount + b.amount });
@@ -161,7 +162,7 @@ export function ProductsTable({
               <span className={cx(CELL, "justify-end py-2.5")}>Öneri fiyat</span>
               <span className={CELL} />
             </div>
-            <ul className="flex flex-col gap-2 px-3 pb-3 sm:px-4 md:gap-0 md:px-0 md:pb-0">
+            <ul className="flex flex-col gap-2 px-3 pb-3 sm:px-4 xl:gap-0 xl:px-0 xl:pb-0">
               {sorted.map((r) => {
                 const c = catById.get(r.category_id);
                 const info = [
@@ -177,30 +178,30 @@ export function ProductsTable({
                     key={r.id}
                     title={info || undefined}
                     className={cx(
-                      "rounded-2xl bg-bg-deep/50 p-3 transition-colors md:rounded-none md:border-b md:border-line md:bg-transparent md:p-0 md:hover:bg-brand-soft/25",
+                      "rounded-2xl bg-bg-deep/50 p-3 transition-colors xl:rounded-none xl:border-b xl:border-line xl:bg-transparent xl:p-0 xl:hover:bg-brand-soft/25",
                       GRID,
                       !r.is_active && "opacity-60",
                     )}
                   >
-                    <div className="flex min-h-10 min-w-0 items-center gap-2 md:px-6">
+                    <div className="flex min-h-10 min-w-0 items-center gap-2 xl:px-6">
                       <span className="min-w-0 flex-1 truncate">
                         <span className="font-semibold">{r.name}</span>
                         <span className="ml-1.5 text-caption text-ink-3">{r.unit}</span>
                         {!r.is_active && <span className="ml-2 rounded-full bg-bg-deep px-2 py-0.5 text-micro font-semibold text-ink-2">Pasif</span>}
                       </span>
                       {c && (
-                        <span className="md:hidden">
+                        <span className="xl:hidden">
                           <CategoryChip category={c} />
                         </span>
                       )}
                       {isAdmin && (
-                        <span className="md:hidden">
+                        <span className="xl:hidden">
                           <ProductMenu product={r} categories={categories} compact />
                         </span>
                       )}
                     </div>
                     <span className={cx("hidden", CELL)}>{c && <CategoryChip category={c} />}</span>
-                    <div className="mt-1.5 grid grid-cols-3 gap-1.5 md:contents">
+                    <div className="mt-1.5 grid grid-cols-3 gap-1.5 xl:contents">
                       <Cell label="Bugün" s={r.day} tone="day" />
                       <Cell label="Bu hafta" s={r.week} tone="week" />
                       <Cell label={monthName} s={r.month} tone="month" />
@@ -208,7 +209,7 @@ export function ProductsTable({
                     <span className={cx("tnum hidden justify-end text-small text-ink-2", CELL)}>
                       {r.suggested_price != null ? money(r.suggested_price) : "—"}
                     </span>
-                    <span className={cx("hidden justify-center", CELL, "md:px-0")}>
+                    <span className={cx("hidden justify-center", CELL, "xl:px-0")}>
                       {isAdmin && <ProductMenu product={r} categories={categories} compact />}
                     </span>
                   </li>
@@ -224,13 +225,13 @@ export function ProductsTable({
 
 function Cell({ label, s, tone }: { label: string; s: Sum; tone: keyof typeof TONE }) {
   return (
-    <div className={cx("min-w-0 rounded-lg bg-surface/70 px-2 py-1.5 md:justify-between md:gap-2 md:rounded-none md:py-1.5", CELL, TONE[tone])}>
-      <p className="text-micro font-semibold text-ink-3 md:hidden">{label}</p>
-      <span className="tnum hidden truncate text-caption text-ink-3 md:inline">{s.amount ? money(s.amount) : ""}</span>
-      <p className={cx("tnum truncate text-input font-semibold md:text-right", s.qty === 0 && "text-ink-3")}>
+    <div className={cx("min-w-0 rounded-lg bg-surface/70 px-2 py-1.5 xl:justify-between xl:gap-2 xl:rounded-none xl:py-1.5", CELL, TONE[tone])}>
+      <p className="text-micro font-semibold text-ink-3 xl:hidden">{label}</p>
+      <span className="tnum hidden truncate text-caption text-ink-3 xl:inline">{s.amount ? money(s.amount) : ""}</span>
+      <p className={cx("tnum truncate text-input font-semibold xl:text-right", s.qty === 0 && "text-ink-3")}>
         {s.qty === 0 ? "—" : qty(s.qty)}
       </p>
-      <p className="tnum truncate text-caption text-ink-3 md:hidden">{s.amount ? money(s.amount) : ""}</p>
+      <p className="tnum truncate text-caption text-ink-3 xl:hidden">{s.amount ? money(s.amount) : ""}</p>
     </div>
   );
 }

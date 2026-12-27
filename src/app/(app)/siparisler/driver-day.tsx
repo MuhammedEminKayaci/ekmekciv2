@@ -25,7 +25,6 @@ type Row = {
   collection: number;
 };
 
-const CATEGORIES = ["Mazot", "Yemek", "Tamir", "Diğer"];
 
 /** Bir dağıtıcının gün sonu: dağıttığı, topladığı, harcadığı ve teslim edeceği para. */
 export function DriverDay({
@@ -35,6 +34,7 @@ export function DriverDay({
   expenses,
   handedOver,
   locked,
+  expenseTypes,
 }: {
   day: string;
   driver: { id: number; name: string; is_owner: boolean };
@@ -42,6 +42,8 @@ export function DriverDay({
   expenses: DayExpense[];
   handedOver: number | null;
   locked: boolean;
+  /** Gider türleri (Giderler sayfasıyla aynı liste). */
+  expenseTypes: string[];
 }) {
   const delivered = rows.reduce((a, r) => a + r.delivered_qty, 0);
   const returned = rows.reduce((a, r) => a + r.returned_qty, 0);
@@ -160,7 +162,7 @@ export function DriverDay({
         </dl>
 
         {/* Giderler */}
-        <ExpenseList day={day} driverId={driver.id} expenses={expenses} locked={locked} />
+        <ExpenseList day={day} driverId={driver.id} expenses={expenses} locked={locked} types={expenseTypes} />
       </div>
     </section>
   );
@@ -182,15 +184,17 @@ export function ExpenseList({
   expenses,
   locked,
   place = "driver",
+  types,
 }: {
   day: string;
   driverId: number | null;
   expenses: DayExpense[];
   locked: boolean;
   place?: "driver" | "counter";
+  types: string[];
 }) {
   const [amount, setAmount] = useState("");
-  const [category, setCategory] = useState<string | null>("Mazot");
+  const [category, setCategory] = useState<string | null>(types.includes("Mazot") ? "Mazot" : (types[0] ?? null));
   const [description, setDescription] = useState("");
   const [pending, start] = useTransition();
   const [removing, startRemove] = useTransition();
@@ -259,14 +263,14 @@ export function ExpenseList({
       {!locked && (
         <form onSubmit={submit} className="flex flex-col gap-2.5 rounded-xl border border-dashed border-edge-strong p-3">
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Gider türü">
-            {CATEGORIES.map((c) => (
+            {types.map((c) => (
               <button
                 key={c}
                 type="button"
                 aria-pressed={category === c}
                 onClick={() => setCategory(category === c ? null : c)}
                 className={cx(
-                  "rounded-full px-3 py-1.5 text-label font-semibold transition-all duration-200",
+                  "inline-flex min-h-10 items-center rounded-full px-3.5 text-label font-semibold transition-colors duration-200",
                   category === c ? "brand-fill" : "bg-bg-deep text-ink-2 hover:text-ink",
                 )}
               >

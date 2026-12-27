@@ -45,7 +45,7 @@ export function PageHeader({
   return (
     <header className="mb-6 flex flex-col gap-4 sm:mb-8 xl:flex-row xl:items-end xl:justify-between">
       <div className="min-w-0">
-        <h1 className="font-display text-display leading-[1.05] font-semibold tracking-[-0.025em] text-ink sm:text-headline">
+        <h1 className="font-display text-display leading-display font-semibold tracking-display text-ink sm:text-headline">
           {title}
         </h1>
         {description && <p className="mt-2 max-w-[62ch] text-body text-ink-2">{description}</p>}
@@ -106,7 +106,7 @@ export function Stat({
         <p className="text-label font-semibold text-ink-2">{label}</p>
         <p
           className={cx(
-            "font-display tnum mt-0.5 truncate font-semibold tracking-[-0.02em] text-ink",
+            "font-display tnum mt-0.5 truncate font-semibold tracking-display text-ink",
             size === "lg" ? "text-display leading-none sm:text-hero" : "text-title leading-tight",
           )}
         >

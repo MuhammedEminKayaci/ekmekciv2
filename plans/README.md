@@ -18,6 +18,7 @@
 | F1 | [Her sayfa anlık güncellensin (SSE + Change Tracking)](F1-anlik-guncelleme.md) | sahip isteği | — | uygulandı |
 | F2 | [Kayıt edilememe: girişler kendi değeriyle kaydedilsin](F2-kayit-guvenilirligi.md) | sahip isteği, ST-4 | — | uygulandı |
 | F3 | [Hız: soğuk başlangıç ve bağlantı ısıtma](F3-hiz.md) | sahip isteği | — | uygulandı |
+| 009 | [Responsive hatalar ve tutarlılık](009-responsive-ve-tutarlilik.md) | ST-3, ST-4, KR-3, KR-7, B-3, US-008 | TOUCHES-DS | uygulandı (2026-12-27) |
 | 008 | [Yazı ölçeği tokenları](008-yazi-olcegi.md) | B-3 | TOUCHES-DS (sahip onayı: A yolu, 2026-11-26) | uygulandı |
 
 ## Doğrulamada elenenler

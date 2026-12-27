@@ -65,7 +65,7 @@ async function Report({ searchParams }: { searchParams: Search }) {
       <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
         <section className="brand-fill col-span-2 rounded-tile p-5 sm:p-7">
           <p className="text-small font-semibold text-white/80">Haftanın net satışı</p>
-          <p className="font-display tnum text-headline leading-none font-semibold tracking-[-0.03em] sm:text-hero">
+          <p className="font-display tnum text-headline leading-none font-semibold tracking-display sm:text-hero">
             <AnimatedNumber value={t.net} />
           </p>
           <p className="mt-1 text-small text-white/75">{qty(t.delivered - t.returned)} ekmek net satıldı</p>
@@ -137,7 +137,7 @@ async function Report({ searchParams }: { searchParams: Search }) {
           <Empty title="Bu hafta hareket yok">Siparişler sayfasında bu haftaya kayıt girildiğinde rapor oluşur.</Empty>
         ) : (
           <>
-            <div className="hidden border-y border-line px-6 py-2.5 text-label font-semibold text-ink-3 lg:grid lg:grid-cols-[minmax(11rem,1.6fr)_repeat(7,minmax(5rem,1fr))] lg:gap-4">
+            <div className="hidden border-y border-line px-6 py-2.5 text-label font-semibold text-ink-3 xl:grid xl:grid-cols-[minmax(11rem,1.6fr)_repeat(7,minmax(5rem,1fr))] xl:gap-4">
               <span>Müşteri</span>
               <span className="text-right">Devreden</span>
               <span className="text-right">Verilen</span>
@@ -147,32 +147,32 @@ async function Report({ searchParams }: { searchParams: Search }) {
               <span className="text-right">Hafta</span>
               <span className="text-right">Hesap</span>
             </div>
-            <ul className="flex flex-col gap-2.5 px-3 pb-3 sm:px-4 lg:gap-0 lg:px-0 lg:pb-2">
+            <ul className="flex flex-col gap-2.5 px-3 pb-3 sm:px-4 xl:gap-0 xl:px-0 xl:pb-2">
               {rows.map((r) => (
                 <li
                   key={r.customer_id}
-                  className="neu-sm rounded-2xl p-4 lg:grid lg:grid-cols-[minmax(11rem,1.6fr)_repeat(7,minmax(5rem,1fr))] lg:items-center lg:gap-4 lg:rounded-none lg:border-b lg:border-line lg:bg-transparent lg:px-6 lg:py-3 lg:shadow-none lg:transition-colors lg:hover:bg-brand-soft/40"
+                  className="neu-sm rounded-2xl p-4 xl:grid xl:grid-cols-[minmax(11rem,1.6fr)_repeat(7,minmax(5rem,1fr))] xl:items-center xl:gap-4 xl:rounded-none xl:border-b xl:border-line xl:bg-transparent xl:px-6 xl:py-3 xl:shadow-none xl:transition-colors xl:hover:bg-brand-soft/40"
                 >
-                  <div className="mb-3 flex items-start justify-between gap-3 lg:mb-0">
+                  <div className="mb-3 flex items-start justify-between gap-3 xl:mb-0">
                     <Link href={`/musteriler/${r.customer_id}?grup=week`} className="min-w-0 hover:underline">
                       <span className="block truncate font-semibold">{r.customer_name}</span>
-                      <span className="lg:hidden">
+                      <span className="xl:hidden">
                         <TypeChip type={r.customer_type} />
                       </span>
                     </Link>
-                    <span className="text-right lg:hidden">
+                    <span className="text-right xl:hidden">
                       <Balance value={r.closing_balance} />
                       <span className="mt-0.5 block"><BalanceBadge value={r.closing_balance} /></span>
                     </span>
                   </div>
-                  <dl className="tnum grid grid-cols-3 gap-x-3 gap-y-2 text-small lg:contents">
+                  <dl className="tnum grid grid-cols-3 gap-x-3 gap-y-2 text-small xl:contents">
                     <Cell label="Devreden" value={<Balance value={r.opening_balance} className="font-medium" />} />
                     <Cell label="Verilen" value={qty(r.delivered_qty)} />
                     <Cell label="İade" value={qty(r.returned_qty)} />
                     <Cell label="Tutar" value={money(r.net_amount)} />
                     <Cell label="Alınan" value={money(r.collection)} />
                     <Cell label="Hafta" value={<Balance value={r.period_delta} className="font-medium" />} />
-                    <div className="hidden text-right lg:block">
+                    <div className="hidden text-right xl:block">
                       <Balance value={r.closing_balance} />
                     </div>
                   </dl>
@@ -188,8 +188,8 @@ async function Report({ searchParams }: { searchParams: Search }) {
 
 function Cell({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="lg:text-right">
-      <dt className="text-caption font-semibold text-ink-3 lg:sr-only">{label}</dt>
+    <div className="xl:text-right">
+      <dt className="text-caption font-semibold text-ink-3 xl:sr-only">{label}</dt>
       <dd>{value}</dd>
     </div>
   );

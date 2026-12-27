@@ -157,7 +157,7 @@ export function CounterView({
             <h2 className="relative flex items-center gap-2 font-display text-input font-semibold">
               <Store size={18} /> Tezgah toplamı
             </h2>
-            <p className="relative mt-3 font-display tnum text-headline leading-none font-semibold tracking-[-0.03em] sm:text-hero">
+            <p className="relative mt-3 font-display tnum text-headline leading-none font-semibold tracking-display sm:text-hero">
               <AnimatedNumber value={total} />
             </p>
             <p className="relative mt-1.5 text-small text-white/80">
@@ -303,7 +303,7 @@ function AddSale({ day, picks }: { day: string; picks: Pick[] }) {
               aria-pressed={name === p.name}
               onClick={() => choose(p)}
               className={cx(
-                "rounded-full px-3 py-1.5 text-label font-semibold transition-all duration-200",
+                "inline-flex min-h-10 items-center rounded-full px-3.5 text-label font-semibold transition-colors duration-200",
                 name === p.name ? "brand-fill" : "bg-bg-deep text-ink-2 hover:text-ink",
               )}
             >

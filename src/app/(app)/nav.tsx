@@ -84,9 +84,9 @@ function TabBarView({ isActive }: { isActive: IsActive }) {
   return (
     <nav
       aria-label="Ana menü"
-      className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 px-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] lg:hidden"
     >
-      <div className="neu mx-auto grid max-w-2xl grid-cols-8 gap-0.5 rounded-[1.5rem] p-1.5">
+      <div className="neu mx-auto grid max-w-2xl grid-cols-8 rounded-[1.5rem] p-1">
         {ITEMS.map(({ href, short, icon: Icon }) => {
           const active = isActive(href);
           return (
@@ -95,12 +95,12 @@ function TabBarView({ isActive }: { isActive: IsActive }) {
               href={href}
               aria-current={active ? "page" : undefined}
               className={cx(
-                "flex min-h-[3.5rem] min-w-0 flex-col items-center justify-center gap-1 rounded-[1rem] text-micro font-semibold xs:text-micro transition-all duration-300 ease-out",
+                "flex min-h-[3.5rem] min-w-0 flex-col items-center justify-center gap-1 rounded-[1rem] text-micro font-semibold tracking-tight transition-colors duration-200 ease-out",
                 active ? "brand-fill" : "text-ink-2 active:scale-[0.96]",
               )}
             >
               <Icon size={19} strokeWidth={2.1} />
-              <span className="max-w-full truncate px-1">{short}</span>
+              <span className="max-w-full truncate">{short}</span>
             </Link>
           );
         })}

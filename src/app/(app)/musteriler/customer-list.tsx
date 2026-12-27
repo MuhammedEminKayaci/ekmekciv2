@@ -31,7 +31,7 @@ const FILTERS: Array<{ value: Filter; label: string }> = [
 ];
 
 const ROW_GRID =
-  "md:grid md:grid-cols-[minmax(12rem,1.8fr)_minmax(9rem,1.4fr)_minmax(6rem,0.7fr)_minmax(10rem,1fr)_1.5rem] md:items-center md:gap-4";
+  "md:grid md:grid-cols-[minmax(10rem,1.8fr)_minmax(8rem,1.4fr)_minmax(5.5rem,0.7fr)_minmax(9rem,1fr)_1.5rem] md:items-center md:gap-3 xl:gap-4";
 
 function productsText(list: CustomerItem["products"]) {
   if (!list?.length) return "Ürün yok";

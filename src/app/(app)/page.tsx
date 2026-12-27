@@ -149,7 +149,7 @@ async function Dashboard() {
       <header className="mb-6 flex flex-col gap-4 sm:mb-8 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="font-semibold text-brand-deep dark:text-brand">{longDate(today)}</p>
-          <h1 className="font-display text-display leading-[1.05] font-semibold tracking-[-0.025em] sm:text-headline">
+          <h1 className="font-display text-display leading-display font-semibold tracking-display sm:text-headline">
             {weekdayLong(today)}
           </h1>
         </div>
@@ -213,7 +213,7 @@ async function Dashboard() {
           </div>
 
           <div className="relative mt-4 flex flex-wrap items-end gap-x-4 gap-y-2">
-            <p className="font-display tnum text-hero leading-none font-semibold tracking-[-0.03em] sm:text-mega">
+            <p className="font-display tnum text-hero leading-none font-semibold tracking-display sm:text-mega">
               <AnimatedNumber value={Number(t?.net_amount ?? 0)} />
             </p>
             <div className="pb-1.5">
@@ -261,14 +261,14 @@ async function Dashboard() {
         {/* ── Göstergeler ───────────────────────────────────────── */}
         <div className="col-span-2 grid grid-cols-2 gap-4 sm:gap-5 lg:col-span-5">
           <Kpi icon={TrendingUp} tone="brand" label="Bu hafta satış">
-            <p className="font-display tnum truncate text-title font-semibold tracking-[-0.02em] sm:text-heading">
+            <p className="font-display tnum truncate text-title font-semibold tracking-display sm:text-heading">
               <AnimatedNumber value={wk.net} />
             </p>
             <Delta value={pctChange(wk.net, prevWk.net)} suffix="geçen haftaya göre" />
           </Kpi>
 
           <Kpi icon={HandCoins} tone="sky" label="Bu hafta alınan">
-            <p className="font-display tnum truncate text-title font-semibold tracking-[-0.02em] sm:text-heading">
+            <p className="font-display tnum truncate text-title font-semibold tracking-display sm:text-heading">
               <AnimatedNumber value={wk.collect} />
             </p>
             <Delta value={pctChange(wk.collect, prevWk.collect)} suffix="geçen haftaya göre" />
@@ -283,7 +283,7 @@ async function Dashboard() {
           </Tile>
 
           <Kpi icon={ArrowDownLeft} tone="amber" label="Bu ay iade">
-            <p className="font-display tnum text-title font-semibold tracking-[-0.02em] sm:text-heading">
+            <p className="font-display tnum text-title font-semibold tracking-display sm:text-heading">
               {returnRate == null ? "—" : `%${(returnRate * 100).toLocaleString("tr-TR", { maximumFractionDigits: 1 })}`}
             </p>
             <div className="h-2 w-full overflow-hidden rounded-full bg-bg-deep" aria-hidden>
@@ -302,7 +302,7 @@ async function Dashboard() {
             aside={
               <Link
                 href="/rapor"
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-small font-semibold text-brand-deep hover:bg-brand-soft dark:text-brand"
+                className="inline-flex min-h-10 items-center gap-1 rounded-lg px-2 text-small font-semibold text-brand-deep hover:bg-brand-soft dark:text-brand"
               >
                 Hafta raporu <ArrowUpRight size={15} />
               </Link>
@@ -325,7 +325,7 @@ async function Dashboard() {
             aside={
               <Link
                 href="/musteriler"
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-small font-semibold text-brand-deep hover:bg-brand-soft dark:text-brand"
+                className="inline-flex min-h-10 items-center gap-1 rounded-lg px-2 text-small font-semibold text-brand-deep hover:bg-brand-soft dark:text-brand"
               >
                 Tümü <ArrowUpRight size={15} />
               </Link>
@@ -422,7 +422,7 @@ function Kpi({
     <Tile className="flex min-w-0 flex-col gap-2.5">
       <div className="flex items-center gap-2.5">
         <IconChip icon={icon} tone={tone} size="sm" />
-        <p className="truncate text-label font-semibold text-ink-2">{label}</p>
+        <p className="text-label leading-tight font-semibold text-ink-2">{label}</p>
       </div>
       {children}
     </Tile>
@@ -432,8 +432,8 @@ function Kpi({
 function Summary({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <dt className="truncate text-caption font-semibold text-ink-3">{label}</dt>
-      <dd className="font-display tnum truncate text-input font-semibold sm:text-lead">{value}</dd>
+      <dt className="text-caption leading-tight font-semibold text-ink-3">{label}</dt>
+      <dd className="font-display tnum text-small font-semibold whitespace-nowrap sm:text-lead">{value}</dd>
     </div>
   );
 }
@@ -491,7 +491,7 @@ function TodayCard({
       <span className="flex items-center gap-2.5 text-small font-semibold text-ink-2">
         <IconChip icon={icon} tone={tone} size="sm" /> {label}
       </span>
-      <span className={cx("mt-3 block font-display tnum leading-none font-semibold tracking-[-0.02em]", strong ? "text-display text-brand-deep dark:text-brand sm:text-headline" : "text-display")}>
+      <span className={cx("mt-3 block font-display tnum leading-none font-semibold tracking-display", strong ? "text-display text-brand-deep dark:text-brand sm:text-headline" : "text-display")}>
         {value}
         {unit && <span className="ml-1.5 font-sans text-small font-semibold text-ink-3">{unit}</span>}
       </span>

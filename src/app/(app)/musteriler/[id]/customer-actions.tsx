@@ -97,7 +97,7 @@ export function PriceAction({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-lg px-2.5 py-1.5 text-small font-semibold text-brand-deep hover:bg-brand-soft dark:text-brand"
+        className="inline-flex min-h-10 items-center rounded-lg px-2.5 text-small font-semibold whitespace-nowrap text-brand-deep hover:bg-brand-soft dark:text-brand"
       >
         Fiyat / ürün
       </button>
@@ -206,7 +206,7 @@ export function RemoveProduct({ customerId, productId, name }: { customerId: num
           else toast(res.error, "error");
         });
       }}
-      className="grid size-8 place-items-center rounded-lg text-ink-3 transition-colors hover:bg-debt-soft hover:text-debt"
+      className="grid size-10 place-items-center rounded-lg text-ink-3 transition-colors hover:bg-debt-soft hover:text-debt"
       aria-label={`${name} ürününü kaldır`}
     >
       <X size={15} />

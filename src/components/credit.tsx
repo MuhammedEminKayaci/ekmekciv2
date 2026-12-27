@@ -16,7 +16,7 @@ export function Credit({ withTabBar = false }: { withTabBar?: boolean }) {
     >
       <a
         href={`tel:${PHONE_TEL}`}
-        className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-1 font-semibold text-brand-deep transition-colors hover:bg-brand hover:text-white dark:text-brand"
+        className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-brand-soft px-3 font-semibold text-brand-deep transition-colors hover:bg-brand hover:text-white dark:text-brand"
         title="Sorun olursa arayın"
       >
         <Headset size={14} strokeWidth={2.2} />
