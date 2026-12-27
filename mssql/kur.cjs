@@ -12,7 +12,7 @@ const env = Object.fromEntries(
   fs.readFileSync(path.join(root, ".env.local"), "utf8").split(/\r?\n/).filter((l) => l.includes("="))
     .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
 );
-const files = ["01_tablolar.sql", "02_fonksiyonlar_viewler.sql", "03_tetikleyiciler.sql", "04_procedurler.sql"];
+const files = ["01_tablolar.sql", "02_fonksiyonlar_viewler.sql", "03_tetikleyiciler.sql", "04_procedurler.sql", "06_gunluk_borc_gider.sql"];
 
 (async () => {
   const pool = await sql.connect({
