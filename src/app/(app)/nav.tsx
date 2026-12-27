@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChartColumn, ClipboardList, LayoutGrid, Package, ReceiptText, Store, Users } from "lucide-react";
+import { ChartColumn, ClipboardList, HandCoins, LayoutGrid, Package, ReceiptText, Store, Users } from "lucide-react";
 import { cx } from "@/components/ui";
 
 const ITEMS = [
   { href: "/", label: "Ana sayfa", short: "Özet", hint: "Günün özeti", icon: LayoutGrid },
   { href: "/siparisler", label: "Siparişler", short: "Sipariş", hint: "Ekmek ve tahsilat gir", icon: ClipboardList },
-  { href: "/tezgah", label: "Tezgah", short: "Tezgah", hint: "Ekmek parası ve ek ürünler", icon: Store },
-  { href: "/giderler", label: "Giderler", short: "Gider", hint: "Günlük giderler", icon: ReceiptText },
+  { href: "/tezgah", label: "Tezgah", short: "Tezgah", hint: "Hamur, ekmek sayımı, para", icon: Store },
+  { href: "/giderler", label: "Giderler", short: "Gider", hint: "Aylık ve türe göre giderler", icon: ReceiptText },
+  { href: "/borclar", label: "Borçlar", short: "Borç", hint: "Carilere borç ve ödemeler", icon: HandCoins },
   { href: "/musteriler", label: "Müşteriler", short: "Müşteri", hint: "Kartlar ve bakiyeler", icon: Users },
   { href: "/urunler", label: "Ürünler", short: "Ürün", hint: "Gün, hafta, ay satışları", icon: Package },
   { href: "/rapor", label: "Hafta raporu", short: "Rapor", hint: "Haftalık toplamlar", icon: ChartColumn },
@@ -85,7 +86,7 @@ function TabBarView({ isActive }: { isActive: IsActive }) {
       aria-label="Ana menü"
       className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] lg:hidden"
     >
-      <div className="neu mx-auto grid max-w-2xl grid-cols-7 gap-0.5 rounded-[1.5rem] p-1.5">
+      <div className="neu mx-auto grid max-w-2xl grid-cols-8 gap-0.5 rounded-[1.5rem] p-1.5">
         {ITEMS.map(({ href, short, icon: Icon }) => {
           const active = isActive(href);
           return (

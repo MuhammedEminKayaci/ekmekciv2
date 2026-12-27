@@ -28,7 +28,8 @@ import {
   weekStart,
 } from "@/lib/format";
 import { day, isoDay, num, proc, query, type Row } from "@/lib/db";
-import { getCatalog, getCustomers } from "@/lib/reports";
+import { CustomerDebtActions } from "@/components/debt-sheets";
+import { getCatalog, getCustomers, getPayables } from "@/lib/reports";
 import { requireUser } from "@/lib/session";
 import { CustomerActions, PriceAction, ProductPrices, type OwnedProduct } from "./customer-actions";
 
@@ -66,12 +67,16 @@ async function Detail({ params, searchParams }: { params: Params; searchParams: 
   const today = todayTR();
   const [from, to] = rangeFor(group, today);
 
-  const [customerRows, priceRows, catalog, statement] = await Promise.all([
+  const [customerRows, priceRows, catalog, statement, payables, categoryRows] = await Promise.all([
     getCustomers("CustomerId = @Id", { Id: id }),
     query<Row>(`SELECT CustomerPriceId, Price, ValidFrom, ProductId FROM dbo.CustomerPrices WHERE CustomerId = @Id ORDER BY ValidFrom DESC`, { Id: id }),
     getCatalog(),
     proc("dbo.sp_Customer_Statement", { CustomerId: id, From: day(from), To: day(to), Group: group }),
+    getPayables(),
+    query<Row>(`SELECT ExpenseCategoryId, Name FROM dbo.ExpenseCategories WHERE IsActive = 1 ORDER BY SortOrder, Name`),
   ]);
+  // Borçlar sayfasıyla aynı kural (vw_CustomerPayables): yalnız borçlu olduğumuz caride "Ödeme yap".
+  const debt = payables.find((p) => p.customerId === id)?.debt ?? null;
   const customer = customerRows[0];
   if (!customer) notFound();
   const prices = priceRows.map((p) => ({ id: p.CustomerPriceId as number, price: num(p.Price), valid_from: isoDay(p.ValidFrom)!, product_id: p.ProductId as number }));
@@ -143,6 +148,12 @@ async function Detail({ params, searchParams }: { params: Params; searchParams: 
               <span className="text-label text-ink-3">Son kayıt {shortDate(customer.last_entry_date)}</span>
             )}
           </div>
+          <CustomerDebtActions
+            customer={{ id, name: customer.name ?? "" }}
+            debt={debt}
+            categories={categoryRows.map((c) => ({ id: c.ExpenseCategoryId as number, name: c.Name as string }))}
+            today={today}
+          />
         </Tile>
 
         <Tile className="md:col-span-3 lg:col-span-2">
