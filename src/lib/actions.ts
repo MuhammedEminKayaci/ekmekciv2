@@ -485,6 +485,15 @@ export type SavedExpense = { id: number; amount: number; category: string | null
 
 const PLACE_IDS = { general: 1, counter: 2, driver: 3 } as const;
 
+/** Gider türü adı → kimlik; listede yoksa yeni tür açılır. Boşsa null. */
+async function resolveCategoryId(uid: number, category: string | null): Promise<number | null> {
+  if (!category) return null;
+  const found = await query<{ ExpenseCategoryId: number }>("SELECT ExpenseCategoryId FROM dbo.ExpenseCategories WHERE Name = @Name", { Name: category });
+  if (found[0]) return found[0].ExpenseCategoryId;
+  const { out } = await proc("dbo.sp_ExpenseCategory_Create", { UserId: uid, Name: category }, ["ExpenseCategoryId"]);
+  return Number(out.ExpenseCategoryId);
+}
+
 export async function addExpense(input: ExpenseInput): Promise<ActionResult<SavedExpense>> {
   if (typeof input !== "object" || input === null) return BAD_INPUT;
   if (!isISODate(input.date)) return { ok: false, error: "Geçersiz tarih." };
@@ -504,16 +513,7 @@ export async function addExpense(input: ExpenseInput): Promise<ActionResult<Save
   if (category === undefined || description === undefined) return { ok: false, error: "Açıklama çok uzun." };
 
   return run(async (uid) => {
-    let categoryId: number | null = null;
-    if (category) {
-      const found = await query<{ ExpenseCategoryId: number }>(
-        "SELECT ExpenseCategoryId FROM dbo.ExpenseCategories WHERE Name = @Name", { Name: category });
-      if (found[0]) categoryId = found[0].ExpenseCategoryId;
-      else {
-        const { out } = await proc("dbo.sp_ExpenseCategory_Create", { UserId: uid, Name: category }, ["ExpenseCategoryId"]);
-        categoryId = Number(out.ExpenseCategoryId);
-      }
-    }
+    const categoryId = await resolveCategoryId(uid, category);
     const { out } = await proc(
       "dbo.sp_Expense_Add",
       {
@@ -617,4 +617,65 @@ export async function setCounterSaleQty(id: number, qty: number): Promise<Action
 
 export async function deleteCounterSale(id: number): Promise<ActionResult> {
   return setCounterSaleQty(id, 0);
+}
+
+// --- Günlük kayıt: hamur ve tezgah ekmek sayımı ------------------------------------
+
+export type CounterCountsInput = { doughKg: number | null; breadsIn: number; breadsLeft: number };
+
+/** Yoğurulan hamur (kg) ve tezgaha gelen / akşam kalan ekmek. Ekmek parasına dokunmaz. */
+export async function saveCounterCounts(date: string, input: CounterCountsInput): Promise<ActionResult> {
+  if (!isISODate(date) || typeof input !== "object" || input === null) return BAD_INPUT;
+  const dough = input.doughKg == null ? null : moneyValue(input.doughKg, 99_999.99);
+  if (input.doughKg != null && dough == null) return { ok: false, error: "Hamur kilosu izin verilen aralığın dışında." };
+  const breadsIn = qtyValue(input.breadsIn);
+  const breadsLeft = qtyValue(input.breadsLeft);
+  if (breadsIn == null || breadsLeft == null) return { ok: false, error: "Ekmek adedi izin verilen aralığın dışında." };
+  if (breadsLeft > breadsIn) return { ok: false, error: "Kalan ekmek gelenden fazla olamaz." };
+  const res = await run(async (uid) => {
+    await proc("dbo.sp_CounterDay_SaveCounts", { UserId: uid, Date: day(date), DoughKg: dough, BreadsIn: breadsIn, BreadsLeft: breadsLeft });
+  });
+  if (res.ok) refresh();
+  return res;
+}
+
+// --- Borçlar: cariye ödeme ve borç yazma --------------------------------------------
+
+/** Cariye ödeme: borcu kapatır, gider sayılmaz. */
+export async function payCustomer(customerId: number, amount: number, description: string | null, date: string): Promise<ActionResult> {
+  if (!isId(customerId) || !isISODate(date)) return BAD_INPUT;
+  const value = moneyValue(amount);
+  if (value == null || value <= 0) return { ok: false, error: "Ödeme tutarını girin." };
+  const desc = text(description, 200);
+  if (desc === undefined) return { ok: false, error: "Açıklama çok uzun." };
+  const res = await run(async (uid) => {
+    await proc("dbo.sp_Expense_Add", { UserId: uid, Date: day(date), ExpensePlaceId: 1, CustomerId: customerId, ExpenseKindId: 2, PaymentMethodId: 1, Amount: value, Description: desc });
+  });
+  if (res.ok) refresh();
+  return res;
+}
+
+/** Cariye borç yazma (veresiye alış): gider olarak da sayılır, cari bizden alacaklı olur. */
+export async function writeCustomerDebt(
+  customerId: number,
+  amount: number,
+  category: string | null,
+  description: string | null,
+  date: string,
+): Promise<ActionResult> {
+  if (!isId(customerId) || !isISODate(date)) return BAD_INPUT;
+  const value = moneyValue(amount);
+  if (value == null || value <= 0) return { ok: false, error: "Borç tutarını girin." };
+  const cat = text(category, 40);
+  const desc = text(description, 200);
+  if (cat === undefined || desc === undefined) return { ok: false, error: "Açıklama çok uzun." };
+  const res = await run(async (uid) => {
+    const categoryId = await resolveCategoryId(uid, cat);
+    await proc("dbo.sp_Expense_Add", {
+      UserId: uid, Date: day(date), ExpensePlaceId: 1, CustomerId: customerId, ExpenseKindId: 1, PaymentMethodId: 2,
+      ExpenseCategoryId: categoryId, Amount: value, Description: desc,
+    });
+  });
+  if (res.ok) refresh();
+  return res;
 }

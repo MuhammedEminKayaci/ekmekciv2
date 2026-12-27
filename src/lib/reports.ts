@@ -111,3 +111,96 @@ export async function getCustomers(where = "1 = 1", params: Record<string, strin
     })),
   }));
 }
+
+// --- Günlük kayıt: hamur ve ekmek ---------------------------------------------------
+
+export type DaySummary = {
+  routeBreadSold: number;
+  counterBreadsIn: number;
+  counterBreadsLeft: number;
+  counterBreadSold: number;
+  totalBreadSold: number;
+  doughKg: number | null;
+};
+
+/** O günün ekmek özeti: dağıtım (yalnız ekmek türü) + tezgah (gelen − kalan), hamur. */
+export async function getDaySummary(date: string): Promise<DaySummary> {
+  const { sets } = await proc("dbo.sp_Day_Summary", { Date: day(date) });
+  const r = (sets[0] as Row[])[0] ?? {};
+  return {
+    routeBreadSold: num(r.RouteBreadSold),
+    counterBreadsIn: num(r.CounterBreadsIn),
+    counterBreadsLeft: num(r.CounterBreadsLeft),
+    counterBreadSold: num(r.CounterBreadSold),
+    totalBreadSold: num(r.TotalBreadSold),
+    doughKg: r.DoughKg == null ? null : num(r.DoughKg),
+  };
+}
+
+// --- Borçlar --------------------------------------------------------------------------
+
+export type Payable = { customerId: number; name: string; debt: number; lastMoveDate: string | null };
+
+/** Borçlu olduğumuz cariler (en büyük borç üstte). */
+export async function getPayables(): Promise<Payable[]> {
+  const rows = await query<Row>(`SELECT CustomerId, Name, Debt, LastMoveDate FROM dbo.vw_CustomerPayables ORDER BY Debt DESC, Name`);
+  return rows.map((r) => ({ customerId: r.CustomerId, name: r.Name, debt: num(r.Debt), lastMoveDate: isoDay(r.LastMoveDate) }));
+}
+
+export type PayableMove = {
+  expenseId: number;
+  date: string;
+  customerId: number;
+  customerName: string;
+  kind: "borc" | "odeme";
+  amount: number;
+  description: string | null;
+  locked: boolean;
+};
+
+/** Cari hareketleri (borç yazma ve ödemeler), en yeni üstte. */
+export async function getPayableMoves(limit = 50): Promise<PayableMove[]> {
+  const rows = await query<Row>(
+    `SELECT TOP (@Limit) ExpenseId, EntryDate, CustomerId, CustomerName, KindCode, Amount, Description, Locked = dbo.fn_IsLocked(EntryDate)
+       FROM dbo.vw_ExpenseDetails
+      WHERE CustomerId IS NOT NULL AND (KindCode = 'payment' OR PaymentCode = 'account')
+      ORDER BY EntryDate DESC, CreatedAt DESC, ExpenseId DESC`,
+    { Limit: limit },
+  );
+  return rows.map((r) => ({
+    expenseId: r.ExpenseId,
+    date: isoDay(r.EntryDate)!,
+    customerId: r.CustomerId,
+    customerName: r.CustomerName,
+    kind: r.KindCode === "payment" ? "odeme" : "borc",
+    amount: num(r.Amount),
+    description: r.Description,
+    locked: r.Locked === true,
+  }));
+}
+
+// --- Giderler -------------------------------------------------------------------------
+
+export type ExpenseReport = {
+  total: number;
+  prevTotal: number;
+  prevFrom: string;
+  prevTo: string;
+  byCategory: Array<{ categoryId: number | null; name: string; amount: number; prevAmount: number }>;
+  byPlace: Array<{ code: string; name: string; amount: number }>;
+};
+
+/** Dönemin gider özeti (yalnız gider; cari ödemeler hariç) ve önceki dönemle karşılaştırma. */
+export async function getExpenseReport(from: string, to: string): Promise<ExpenseReport> {
+  const { sets } = await proc("dbo.sp_Report_Expenses", { From: day(from), To: day(to) });
+  const [head, cats, places] = sets as Row[][];
+  const h = head?.[0] ?? {};
+  return {
+    total: num(h.Total),
+    prevTotal: num(h.PrevTotal),
+    prevFrom: isoDay(h.PrevFrom) ?? from,
+    prevTo: isoDay(h.PrevTo) ?? to,
+    byCategory: (cats ?? []).map((c) => ({ categoryId: c.ExpenseCategoryId, name: c.CategoryName ?? "Türsüz", amount: num(c.Amount), prevAmount: num(c.PrevAmount) })),
+    byPlace: (places ?? []).map((p) => ({ code: p.PlaceCode, name: p.PlaceName, amount: num(p.Amount) })),
+  };
+}
