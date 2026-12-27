@@ -5,6 +5,10 @@ import { longDate, weekdayLong } from "@/lib/format";
 
 export type CounterReport = {
   bread: number;
+  doughKg: number | null;
+  breadsIn: number;
+  breadsLeft: number;
+  routeBreadSold: number;
   sales: Array<{ name: string; qty: number; unit_price: number; amount: number }>;
 };
 
@@ -18,7 +22,16 @@ export async function downloadCounterReport(day: string, r: CounterReport) {
 
   titleRows(ws, "D", `Tezgah — ${dayName}, ${longDate(day)}`, `Oluşturulma ${new Date().toLocaleString("tr-TR")}`);
 
-  sectionTitle(ws, "D", "Ekmek");
+  sectionTitle(ws, "D", "Hamur ve ekmek");
+  summaryRow(ws, "D", "Yoğurulan hamur (kg)", r.doughKg, "#,##0.##");
+  summaryRow(ws, "D", "Tezgaha gelen ekmek", r.breadsIn, FMT.qty);
+  summaryRow(ws, "D", "Akşam kalan ekmek", r.breadsLeft, FMT.qty);
+  summaryRow(ws, "D", "Tezgahta satılan ekmek", Math.max(0, r.breadsIn - r.breadsLeft), FMT.qty);
+  summaryRow(ws, "D", "Dağıtımda satılan ekmek", r.routeBreadSold, FMT.qty);
+  summaryRow(ws, "D", "Bugün toplam satılan ekmek", r.routeBreadSold + Math.max(0, r.breadsIn - r.breadsLeft), FMT.qty, { strong: true });
+
+  ws.addRow([]);
+  sectionTitle(ws, "D", "Para");
   summaryRow(ws, "D", "Tezgahtan gelen ekmek parası", r.bread, FMT.money);
 
   ws.addRow([]);

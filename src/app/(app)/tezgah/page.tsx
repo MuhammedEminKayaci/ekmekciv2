@@ -4,8 +4,10 @@ import { DayNav } from "@/components/day-nav";
 import { PageHeader, Skeleton } from "@/components/ui";
 import { addDays, isISODate, todayTR } from "@/lib/format";
 import { day as dbDay, num, query, type Row } from "@/lib/db";
+import { getDaySummary } from "@/lib/reports";
 import { requireUser } from "@/lib/session";
 import { CounterView } from "./counter-view";
+import { DayCounts } from "./day-counts";
 
 export const metadata: Metadata = { title: "Tezgah" };
 
@@ -17,7 +19,7 @@ async function Counter({ searchParams }: { searchParams: Search }) {
   const today = todayTR();
   const day = isISODate(sp.gun) ? sp.gun : today;
 
-  const [head, salesRows, recentRows, productRows, categoryRows] = await Promise.all([
+  const [head, salesRows, recentRows, productRows, categoryRows, summary] = await Promise.all([
     query<Row>(
       `SELECT Bread = ISNULL((SELECT SalesIncome FROM dbo.CounterDays WHERE EntryDate = @D), 0), Locked = dbo.fn_IsLocked(@D)`,
       { D: dbDay(day) },
@@ -32,6 +34,7 @@ async function Counter({ searchParams }: { searchParams: Search }) {
     ),
     query<Row>(`SELECT Name, SuggestedPrice, CategoryId FROM dbo.Products WHERE IsActive = 1 ORDER BY SortOrder, ProductId`),
     query<Row>(`SELECT CategoryId, IsBread FROM dbo.ProductCategories`),
+    getDaySummary(day),
   ]);
   const row = { sales_income: num(head[0]?.Bread) };
   const sales = salesRows.map((s) => ({ id: s.CounterSaleId as number, name: s.Name as string, qty: s.Qty, unit_price: s.UnitPrice, amount: s.Amount }));
@@ -67,19 +70,24 @@ async function Counter({ searchParams }: { searchParams: Search }) {
     <>
       <PageHeader
         title="Tezgah"
-        description="Tezgahtan gelen ekmek parasını ve satılan ek ürünleri (zeytinyağı, yufka …) yazın; günün tezgah toplamı kendiliğinden çıkar."
+        description="Günün kaydı: yoğurulan hamur, tezgaha gelen ve akşam kalan ekmek, tezgahın parası. Satılan ekmek kendiliğinden hesaplanır."
         actions={
           <DayNav base="/tezgah" day={day} today={today} />
         }
       />
+      <div className="flex flex-col gap-4 sm:gap-5">
+        <DayCounts key={`sayim-${day}`} day={day} locked={locked} summary={summary} />
+        <h2 className="mt-2 font-display text-lead font-semibold">Para</h2>
       <CounterView
         key={day}
+        summary={summary}
         day={day}
         bread={Number(row?.sales_income ?? 0)}
         sales={(sales ?? []).map((r) => ({ ...r, qty: Number(r.qty), unit_price: Number(r.unit_price), amount: Number(r.amount) }))}
         picks={[...picks].slice(0, 300).map(([name, price]) => ({ name, price }))}
         locked={locked}
       />
+      </div>
     </>
   );
 }

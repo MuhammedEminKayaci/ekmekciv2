@@ -8,6 +8,7 @@ import { toast } from "@/components/toast";
 import { Button, IconChip, Tile, TileTitle, cx, inputClass } from "@/components/ui";
 import { addCounterSale, deleteCounterSale, saveCounterBread, setCounterSaleQty } from "@/lib/actions";
 import { money, parseAmount, qty } from "@/lib/format";
+import type { DaySummary } from "@/lib/reports";
 import { downloadCounterReport } from "./counter-export";
 
 export type CounterSale = { id: number; name: string; qty: number; unit_price: number; amount: number };
@@ -16,7 +17,7 @@ type Pick = { name: string; price: number | null };
 const toText = (v: number | null) => (v == null || v === 0 ? "" : Number.isInteger(v) ? String(v) : v.toFixed(2).replace(".", ","));
 
 /**
- * Tezgah: solda giriş (ekmek parası + ek ürün ekle), sağda fiş.
+ * Tezgah parası: solda giriş (ekmek parası + ek ürün ekle), sağda fiş.
  * Ek ürünler yalnızca fişte listelenir; adet orada − / + ile değişir. Aynı ürün tek satırdır.
  */
 export function CounterView({
@@ -25,9 +26,11 @@ export function CounterView({
   sales,
   picks,
   locked,
+  summary,
 }: {
   day: string;
   bread: number;
+  summary: DaySummary;
   sales: CounterSale[];
   picks: Pick[];
   locked: boolean;
@@ -72,7 +75,14 @@ export function CounterView({
   function exportReport() {
     startExport(async () => {
       try {
-        await downloadCounterReport(day, { bread: breadValue, sales });
+        await downloadCounterReport(day, {
+          bread: breadValue,
+          sales,
+          doughKg: summary.doughKg,
+          breadsIn: summary.counterBreadsIn,
+          breadsLeft: summary.counterBreadsLeft,
+          routeBreadSold: summary.routeBreadSold,
+        });
         toast("Tezgah çıktısı indirildi.");
       } catch {
         toast("Çıktı oluşturulamadı. Tekrar deneyin.", "error");
