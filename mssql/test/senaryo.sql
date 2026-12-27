@@ -1,3 +1,4 @@
+-- Boş veritabanı için senaryo testi: yalnızca "node mssql/kur.cjs <proje> --dene --test mssql/test/senaryo.sql" ile (dolu veritabanında kos.cjs ile koşturulmaz).
 /* Uçtan uca senaryo testi. YALNIZCA geri alınan bir transaction içinde çalıştırılır
    (kur.cjs --dene --test). Beklenen değerler yorumlarda. */
 SET NOCOUNT ON;

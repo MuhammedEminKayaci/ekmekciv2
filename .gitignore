@@ -56,3 +56,6 @@ backups/
 
 # unslop denetim ham çıktıları
 plans/.*
+
+# superpowers çalışma alanı (plan defteri, git dışı)
+.superpowers/
