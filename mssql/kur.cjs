@@ -18,7 +18,7 @@ const files = ["01_tablolar.sql", "02_fonksiyonlar_viewler.sql", "03_tetikleyici
   const pool = await sql.connect({
     server: env.MSSQL_SERVER, port: Number(env.MSSQL_PORT), database: env.MSSQL_DATABASE,
     user: env.MSSQL_USER, password: env.MSSQL_PASSWORD,
-    options: { encrypt: true, trustServerCertificate: true }, requestTimeout: 120000,
+    options: { encrypt: true, trustServerCertificate: true }, connectionTimeout: 45000, requestTimeout: 120000,
   });
   const existing = (await pool.request().query("select count(*) as n from sys.objects where is_ms_shipped = 0")).recordset[0].n;
   if (existing > 0) {

@@ -16,7 +16,7 @@ const env = Object.fromEntries(
   const pool = await sql.connect({
     server: env.MSSQL_SERVER, port: Number(env.MSSQL_PORT), database: env.MSSQL_DATABASE,
     user: env.MSSQL_USER, password: env.MSSQL_PASSWORD,
-    options: { encrypt: true, trustServerCertificate: true }, requestTimeout: 120000,
+    options: { encrypt: true, trustServerCertificate: true }, connectionTimeout: 45000, requestTimeout: 120000,
   });
   const text = fs.readFileSync(path.resolve(file), "utf8").replace(/^﻿/, "");
   const batches = text.split(/^\s*GO\s*$/im).map((b) => b.trim()).filter((b) => b && !/^(--.*|\/\*[\s\S]*?\*\/|\s)*$/.test(b));

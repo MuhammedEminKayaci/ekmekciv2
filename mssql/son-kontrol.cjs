@@ -3,7 +3,7 @@ const fs = require("fs"), path = require("path"), sql = require("mssql");
 const root = process.argv[2];
 const env = Object.fromEntries(fs.readFileSync(path.join(root, ".env.local"), "utf8").split(/\r?\n/).filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
 (async () => {
-  const pool = await sql.connect({ server: env.MSSQL_SERVER, port: +env.MSSQL_PORT, database: env.MSSQL_DATABASE, user: env.MSSQL_USER, password: env.MSSQL_PASSWORD, options: { encrypt: true, trustServerCertificate: true } });
+  const pool = await sql.connect({ server: env.MSSQL_SERVER, port: +env.MSSQL_PORT, database: env.MSSQL_DATABASE, user: env.MSSQL_USER, password: env.MSSQL_PASSWORD, options: { encrypt: true, trustServerCertificate: true }, connectionTimeout: 45000 });
   const r = await pool.request().query(`
     SELECT KapaliTetikleyici = COUNT(*) FROM sys.triggers WHERE is_disabled = 1;
     SELECT Tablo = t.name, Satir = SUM(p.rows), KimlikSayaci = IDENT_CURRENT('dbo.' + t.name)
