@@ -7,7 +7,10 @@ import { Sheet } from "@/components/sheet";
 import { toast } from "@/components/toast";
 import { Button, Field, buttonClass, cx, inputClass } from "@/components/ui";
 import { payCustomer, writeCustomerDebt } from "@/lib/actions";
-import { money, parseAmount } from "@/lib/format";
+import { money, parseAmount, todayTR } from "@/lib/format";
+
+/** Sayfa gece yarısından önce açıldıysa da tarih bugünü göstersin. */
+const freshToday = (today: string) => (typeof window === "undefined" ? today : [today, todayTR()].sort()[1]);
 
 export type DebtCustomer = { id: number; name: string };
 export type DebtCategory = { id: number; name: string };
@@ -28,7 +31,7 @@ export function PayDebtSheet({
 }) {
   const [amount, setAmount] = useState(moneyText(customer.debt));
   const [description, setDescription] = useState("");
-  const [date, setDate] = useState(today);
+  const [date, setDate] = useState(() => freshToday(today));
   const [pending, start] = useTransition();
   const value = parseAmount(amount) ?? 0;
   const over = value > customer.debt + 0.004;
@@ -100,7 +103,7 @@ export function WriteDebtSheet({
   const [category, setCategory] = useState<string | null>(null);
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
-  const [date, setDate] = useState(today);
+  const [date, setDate] = useState(() => freshToday(today));
   const [pending, start] = useTransition();
 
   function submit(e: React.FormEvent) {
@@ -207,20 +210,22 @@ export function CustomerDebtActions({
 }) {
   const [paying, setPaying] = useState(false);
   const [writing, setWriting] = useState(false);
+  // Her açılışta form sıfırdan başlasın (önceki cari, tür, tarih kalmasın).
+  const [opens, setOpens] = useState(0);
   return (
     <div className="mt-4 flex flex-wrap gap-2">
       {debt != null && (
-        <Button variant="primary" onClick={() => setPaying(true)} className="min-h-11 flex-1">
+        <Button variant="primary" onClick={() => { setOpens((n) => n + 1); setPaying(true); }} className="min-h-11 flex-1">
           <HandCoins size={17} /> Ödeme yap
         </Button>
       )}
-      <Button onClick={() => setWriting(true)} className="min-h-11 flex-1">
+      <Button onClick={() => { setOpens((n) => n + 1); setWriting(true); }} className="min-h-11 flex-1">
         <NotebookPen size={17} /> Borç yaz
       </Button>
       {debt != null && (
-        <PayDebtSheet key={`pay-${debt}`} customer={{ ...customer, debt }} today={today} open={paying} onClose={() => setPaying(false)} />
+        <PayDebtSheet key={`pay-${debt}-${opens}`} customer={{ ...customer, debt }} today={today} open={paying} onClose={() => setPaying(false)} />
       )}
-      <WriteDebtSheet customers={[customer]} preset={customer} categories={categories} today={today} open={writing} onClose={() => setWriting(false)} />
+      <WriteDebtSheet key={`write-${opens}`} customers={[customer]} preset={customer} categories={categories} today={today} open={writing} onClose={() => setWriting(false)} />
     </div>
   );
 }

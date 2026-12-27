@@ -27,6 +27,8 @@ export function PayablesView({
 }) {
   const [paying, setPaying] = useState<Payable | null>(null);
   const [writing, setWriting] = useState(false);
+  // Her açılışta "Borç yaz" formu sıfırdan başlasın (önceki cari seçili kalmasın).
+  const [opens, setOpens] = useState(0);
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
@@ -39,7 +41,7 @@ export function PayablesView({
             {payables.length === 0 ? "Şu an hiçbir cariye borcunuz yok." : `${payables.length} cariye borçlusunuz`}
           </p>
         </div>
-        <Button variant="primary" onClick={() => setWriting(true)} className="min-h-12 sm:w-auto">
+        <Button variant="primary" onClick={() => { setOpens((n) => n + 1); setWriting(true); }} className="min-h-12 sm:w-auto">
           <NotebookPen size={18} /> Borç yaz
         </Button>
       </section>
@@ -90,7 +92,7 @@ export function PayablesView({
           onClose={() => setPaying(null)}
         />
       )}
-      <WriteDebtSheet customers={customers} categories={categories} today={today} open={writing} onClose={() => setWriting(false)} />
+      <WriteDebtSheet key={opens} customers={customers} categories={categories} today={today} open={writing} onClose={() => setWriting(false)} />
     </div>
   );
 }

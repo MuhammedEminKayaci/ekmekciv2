@@ -22,6 +22,8 @@ export type Expense = {
   amount: number;
   category: string | null;
   description: string | null;
+  /** Satırın günü kilitli mi (geçmiş hafta). */
+  locked: boolean;
 };
 type Driver = { id: number; name: string; is_active: boolean };
 type Customer = { id: number; name: string };
@@ -218,7 +220,7 @@ export function ExpensesView({
                 e={e}
                 who={e.customer_id ? (customerName.get(e.customer_id) ?? "Cari") : placeLabel(e)}
                 customerId={e.customer_id}
-                locked={locked}
+                locked={locked || e.locked}
               />
             ))}
           </ul>

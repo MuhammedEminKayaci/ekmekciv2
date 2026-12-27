@@ -27,9 +27,12 @@ async function Expenses({ searchParams }: { searchParams: Search }) {
   const from = period === "gun" ? day : period === "hafta" ? weekStart(day) : monthStart(day);
   const to = period === "gun" ? day : period === "hafta" ? addDays(weekStart(day), 6) : addDays(nextMonth(monthStart(day)), -1);
 
+  // Dönem bugünü içeriyorsa yeni gider bugüne yazılır (ay başına değil); kilit de o güne göre.
+  const entryDay = today >= from && today <= to ? today : day;
+
   const [expenseRows, driverRows, typeRows, customerRows, lock, report] = await Promise.all([
     query<Row>(
-      `SELECT ExpenseId, EntryDate, PlaceCode, DriverId, CustomerId, KindCode, PaymentCode, Amount, CategoryName, Description
+      `SELECT ExpenseId, EntryDate, PlaceCode, DriverId, CustomerId, KindCode, PaymentCode, Amount, CategoryName, Description, Locked = dbo.fn_IsLocked(EntryDate)
          FROM dbo.vw_ExpenseDetails WHERE EntryDate BETWEEN @From AND @To AND KindCode = 'expense'
         ORDER BY EntryDate DESC, CreatedAt DESC, ExpenseId DESC`,
       { From: dbDay(from), To: dbDay(to) },
@@ -37,7 +40,7 @@ async function Expenses({ searchParams }: { searchParams: Search }) {
     query<Row>(`SELECT DriverId, Name, IsActive FROM dbo.Drivers ORDER BY SortOrder, DriverId`),
     query<Row>(`SELECT ExpenseCategoryId, Name FROM dbo.ExpenseCategories WHERE IsActive = 1 ORDER BY SortOrder, Name`),
     query<Row>(`SELECT CustomerId, Name FROM dbo.Customers WHERE IsActive = 1 ORDER BY BuysProducts, Name`),
-    query<Row>(`SELECT L = dbo.fn_IsLocked(@D)`, { D: dbDay(day) }),
+    query<Row>(`SELECT L = dbo.fn_IsLocked(@D)`, { D: dbDay(entryDay) }),
     getExpenseReport(from, to),
   ]);
   const rows = expenseRows.map((e) => ({
@@ -51,6 +54,7 @@ async function Expenses({ searchParams }: { searchParams: Search }) {
     amount: num(e.Amount),
     category: e.CategoryName,
     description: e.Description,
+    locked: e.Locked === true,
   }));
   const drivers = driverRows.map((d) => ({ id: d.DriverId as number, name: d.Name as string, is_active: d.IsActive as boolean }));
   const types = typeRows.map((t) => ({ id: t.ExpenseCategoryId as number, name: t.Name as string }));
@@ -85,7 +89,7 @@ async function Expenses({ searchParams }: { searchParams: Search }) {
       />
       <ExpensesView
         key={`${day}-${period}`}
-        day={day}
+        day={entryDay}
         period={period}
         from={from}
         to={to}
