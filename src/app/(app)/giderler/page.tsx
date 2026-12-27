@@ -4,6 +4,7 @@ import { DayNav } from "@/components/day-nav";
 import { PageHeader, Segmented, Skeleton } from "@/components/ui";
 import { addDays, isISODate, monthStart, todayTR, weekStart } from "@/lib/format";
 import { day as dbDay, isoDay, num, query, type Row } from "@/lib/db";
+import { getExpenseReport } from "@/lib/reports";
 import { requireUser } from "@/lib/session";
 import { ExpensesView, type Expense, type Period } from "./expenses-view";
 
@@ -21,24 +22,23 @@ async function Expenses({ searchParams }: { searchParams: Search }) {
   const profile = await requireUser();
   const today = todayTR();
   const day = isISODate(sp.gun) ? sp.gun : today;
-  const period: Period = sp.donem === "hafta" || sp.donem === "ay" ? sp.donem : "gun";
+  // Varsayılan dönem ay: "bu ay mazot ne kadar" sorusu ilk bakışta cevaplansın.
+  const period: Period = sp.donem === "gun" || sp.donem === "hafta" ? sp.donem : "ay";
   const from = period === "gun" ? day : period === "hafta" ? weekStart(day) : monthStart(day);
   const to = period === "gun" ? day : period === "hafta" ? addDays(weekStart(day), 6) : addDays(nextMonth(monthStart(day)), -1);
 
-  const [expenseRows, driverRows, typeRows, customerRows, lock] = await Promise.all([
+  const [expenseRows, driverRows, typeRows, customerRows, lock, report] = await Promise.all([
     query<Row>(
       `SELECT ExpenseId, EntryDate, PlaceCode, DriverId, CustomerId, KindCode, PaymentCode, Amount, CategoryName, Description
-         FROM dbo.vw_ExpenseDetails WHERE EntryDate BETWEEN @From AND @To
+         FROM dbo.vw_ExpenseDetails WHERE EntryDate BETWEEN @From AND @To AND KindCode = 'expense'
         ORDER BY EntryDate DESC, CreatedAt DESC, ExpenseId DESC`,
       { From: dbDay(from), To: dbDay(to) },
     ),
     query<Row>(`SELECT DriverId, Name, IsActive FROM dbo.Drivers ORDER BY SortOrder, DriverId`),
     query<Row>(`SELECT ExpenseCategoryId, Name FROM dbo.ExpenseCategories WHERE IsActive = 1 ORDER BY SortOrder, Name`),
-    query<Row>(
-      `SELECT c.CustomerId, c.Name, b.Balance, c.IsActive FROM dbo.Customers c
-         JOIN dbo.vw_CustomerBalances b ON b.CustomerId = c.CustomerId ORDER BY c.Name`,
-    ),
+    query<Row>(`SELECT CustomerId, Name FROM dbo.Customers WHERE IsActive = 1 ORDER BY BuysProducts, Name`),
     query<Row>(`SELECT L = dbo.fn_IsLocked(@D)`, { D: dbDay(day) }),
+    getExpenseReport(from, to),
   ]);
   const rows = expenseRows.map((e) => ({
     id: e.ExpenseId,
@@ -54,15 +54,15 @@ async function Expenses({ searchParams }: { searchParams: Search }) {
   }));
   const drivers = driverRows.map((d) => ({ id: d.DriverId as number, name: d.Name as string, is_active: d.IsActive as boolean }));
   const types = typeRows.map((t) => ({ id: t.ExpenseCategoryId as number, name: t.Name as string }));
-  const customers = customerRows.map((c) => ({ id: c.CustomerId, name: c.Name, balance: num(c.Balance), is_active: c.IsActive }));
+  const customers = customerRows.map((c) => ({ id: c.CustomerId as number, name: c.Name as string }));
   const locked = lock[0]?.L === true;
-  const q = (d: string, p: Period) => `/giderler?gun=${d}${p === "gun" ? "" : `&donem=${p}`}`;
+  const q = (d: string, p: Period) => `/giderler?gun=${d}${p === "ay" ? "" : `&donem=${p}`}`;
 
   return (
     <>
       <PageHeader
         title="Giderler"
-        description="Bütün giderler. Bir cariye (ör. oduncu) yazılan gider o cariyi bizden alacaklı yapar; ona ödeme yapınca alacağı kapanır."
+        description="Dönemin giderleri türe ve yere göre. Carilere ödemeler Borçlar sayfasında."
         actions={
           <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:items-end">
             <Segmented
@@ -78,7 +78,7 @@ async function Expenses({ searchParams }: { searchParams: Search }) {
               day={day}
               today={today}
               step={period === "gun" ? "day" : period === "hafta" ? "week" : "month"}
-              query={period === "gun" ? undefined : `donem=${period}`}
+              query={period === "ay" ? undefined : `donem=${period}`}
             />
           </div>
         }
@@ -89,11 +89,13 @@ async function Expenses({ searchParams }: { searchParams: Search }) {
         period={period}
         from={from}
         to={to}
+        today={today}
+        report={report}
         expenses={(rows ?? []).map((r) => ({ ...r, amount: Number(r.amount) })) as Expense[]}
         drivers={(drivers ?? []).map((d) => ({ id: d.id, name: d.name, is_active: d.is_active }))}
-        customers={(customers ?? []).filter((c) => c.id != null).map((c) => ({ id: c.id!, name: c.name ?? "", balance: Number(c.balance ?? 0), is_active: c.is_active ?? true }))}
+        customers={customers}
         types={types ?? []}
-        isAdmin={profile?.isAdmin ?? false}
+        isAdmin={profile.isAdmin}
         locked={locked}
       />
     </>
