@@ -32,7 +32,7 @@ import {
   weekdayShort,
 } from "@/lib/format";
 import { day, num, query, type Row } from "@/lib/db";
-import { getCustomers, getTotals } from "@/lib/reports";
+import { getCustomers, getDaySummary, getTotals } from "@/lib/reports";
 import { requireUser } from "@/lib/session";
 
 const DATIVE: Record<string, string> = {
@@ -82,7 +82,7 @@ async function Dashboard() {
   const month = monthStart(today);
   const from14 = addDays(today, -13);
 
-  const [daily, weeks, monthRows, balances, counter] = await Promise.all([
+  const [daily, weeks, monthRows, balances, counter, breadDay] = await Promise.all([
     getTotals(from14 < lastWeek ? from14 : lastWeek, today, "day"),
     getTotals(firstWeek, addDays(thisWeek, 6), "week"),
     getTotals(month, today, "month"),
@@ -92,6 +92,7 @@ async function Dashboard() {
               Items = ISNULL((SELECT SUM(Amount) FROM dbo.CounterSales WHERE EntryDate = @D), 0)`,
       { D: day(today) },
     ),
+    getDaySummary(today),
   ]);
   const counterDay = { sales_income: num(counter[0]?.Bread) };
   const counterSales = [{ amount: num(counter[0]?.Items) }];
@@ -104,7 +105,6 @@ async function Dashboard() {
   const counterBread = Number(counterDay?.sales_income ?? 0);
   const counterItems = (counterSales ?? []).reduce((a, x) => a + Number(x.amount), 0);
   const counterTotal = counterBread + counterItems;
-  const breadsSold = Number(t?.delivered_qty ?? 0) - Number(t?.returned_qty ?? 0);
   const routeSales = Number(t?.net_amount ?? 0);
   const turnover = routeSales + counterTotal;
 
@@ -169,10 +169,15 @@ async function Dashboard() {
           icon={Wheat}
           tone="amber"
           label="Bugün satılan ekmek"
-          value={<AnimatedNumber value={breadsSold} format="qty" />}
-          unit="adet"
-          hint={`${qty(Number(t?.delivered_qty ?? 0))} verildi · ${qty(Number(t?.returned_qty ?? 0))} iade`}
-          href="/siparisler"
+          value={<AnimatedNumber value={breadDay.totalBreadSold} format="qty" />}
+          unit="ekmek"
+          hint={[
+            `Dağıtım ${qty(breadDay.routeBreadSold)}`,
+            `Tezgah ${qty(breadDay.counterBreadSold)}`,
+            `Kalan ${qty(breadDay.counterBreadsLeft)}`,
+            breadDay.doughKg != null ? `Hamur ${qty(breadDay.doughKg)} kg` : null,
+          ].filter(Boolean).join(" · ")}
+          href="/tezgah"
         />
         <TodayCard
           icon={TrendingUp}
@@ -195,7 +200,6 @@ async function Dashboard() {
       <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-12">
         {/* ── Bugün ─────────────────────────────────────────────── */}
         <section
-         
           className="brand-fill relative col-span-2 flex flex-col overflow-hidden rounded-tile p-5 sm:p-7 lg:col-span-7"
         >
           <div className="pointer-events-none absolute -top-24 -right-20 size-72 rounded-full bg-white/[0.07]" aria-hidden />
